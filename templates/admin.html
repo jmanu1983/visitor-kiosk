@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Borne Visiteurs AEOS</title>
+    <link rel="stylesheet" href="/static/kiosk.css">
+    <style>
+        body { align-items: flex-start; overflow: auto; }
+        #app { max-width: 900px; padding: 32px; }
+        .admin-section { margin-bottom: 32px; }
+        .admin-section h2 { margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 12px; }
+        th { background: var(--border); padding: 10px 12px; text-align: left; font-weight: 600; }
+        td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1 style="margin-bottom:8px;">Administration — Borne Visiteurs</h1>
+        <p style="color:var(--muted);margin-bottom:32px;">{{ site_name }}</p>
+
+        <div class="admin-section">
+            <h2>AEOS IdentifierTypes</h2>
+            <p class="hint">Types d'identifiants configurés — repérez l'ID du type QR/Invite</p>
+            <table id="id-types-table">
+                <thead><tr><th>Id</th><th>Name</th><th>IdentificationType</th><th>MinimumValue</th><th>MaximumValue</th><th>Mapped</th></tr></thead>
+                <tbody id="id-types-body"></tbody>
+            </table>
+        </div>
+
+        <div class="admin-section">
+            <h2>AEOS Templates</h2>
+            <p class="hint">Templates d'autorisation disponibles pour les visiteurs</p>
+            <table>
+                <thead><tr><th>Id</th><th>Name</th><th>Description</th></tr></thead>
+                <tbody id="templates-body"></tbody>
+            </table>
+        </div>
+
+        <div class="admin-section">
+            <h2>Health Check</h2>
+            <pre id="health-output" style="background:var(--card);padding:16px;border-radius:12px;color:var(--success);"></pre>
+        </div>
+    </div>
+
+    <script>
+        async function load() {
+            // Identifier types
+            try {
+                const r1 = await fetch("/api/identifier-types");
+                const d1 = await r1.json();
+                document.getElementById("id-types-body").innerHTML = (d1.identifier_types || []).map(t =>
+                    `<tr><td>${t.Id}</td><td>${t.Name}</td><td>${t.IdentificationType}</td><td>${t.MinimumValue}</td><td>${t.MaximumValue}</td><td>${t.Mapped}</td></tr>`
+                ).join("");
+            } catch(e) { console.warn(e); }
+
+            // Templates
+            try {
+                const r2 = await fetch("/api/templates");
+                const d2 = await r2.json();
+                document.getElementById("templates-body").innerHTML = (d2.templates || []).map(t =>
+                    `<tr><td>${t.Id}</td><td>${t.Name}</td><td>${t.Description || ""}</td></tr>`
+                ).join("");
+            } catch(e) { console.warn(e); }
+
+            // Health
+            try {
+                const r3 = await fetch("/api/health");
+                const d3 = await r3.json();
+                document.getElementById("health-output").textContent = JSON.stringify(d3, null, 2);
+            } catch(e) { document.getElementById("health-output").textContent = "Error"; }
+        }
+        load();
+    </script>
+</body>
+</html>

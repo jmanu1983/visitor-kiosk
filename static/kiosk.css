@@ -1,0 +1,289 @@
+/* Visitor Kiosk — Touch-friendly UI for tablet/kiosk */
+
+:root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #22253a;
+    --border: #2a2d3a;
+    --text: #e4e6eb;
+    --muted: #8b8fa3;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --radius: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+#app {
+    width: 100%;
+    max-width: 600px;
+    padding: 32px;
+    position: relative;
+}
+
+/* Steps */
+.step {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+.step.active { display: block; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Welcome */
+.welcome-logo {
+    text-align: center;
+    margin-bottom: 48px;
+}
+.shield-icon {
+    font-size: 4rem;
+    margin-bottom: 16px;
+}
+h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+}
+.site-name {
+    font-size: 1.1rem;
+    color: var(--accent);
+    font-weight: 500;
+}
+
+h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text);
+}
+.hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+}
+
+/* Forms */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.form-group {
+    margin-bottom: 20px;
+}
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 1.05rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+.form-group input::placeholder {
+    color: var(--muted);
+    opacity: 0.6;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-secondary {
+    padding: 16px 32px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex: 1;
+    text-align: center;
+}
+.btn-primary {
+    background: var(--accent);
+    color: white;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.btn-secondary {
+    background: var(--card);
+    color: var(--muted);
+    border: 2px solid var(--border);
+}
+.btn-secondary:hover {
+    border-color: var(--muted);
+    color: var(--text);
+}
+.btn-large {
+    width: 100%;
+    padding: 20px;
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+}
+
+/* Contact list */
+.contact-list {
+    max-height: 250px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+}
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+.contact-item:hover,
+.contact-item.selected {
+    border-color: var(--accent);
+}
+.contact-item .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: white;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+.contact-item .info {
+    flex: 1;
+}
+.contact-item .name {
+    font-weight: 600;
+    font-size: 1rem;
+}
+.contact-item .email {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.selected-contact {
+    padding: 14px 16px;
+    background: rgba(34, 197, 94, 0.1);
+    border: 2px solid var(--success);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    font-weight: 600;
+    color: var(--success);
+}
+
+/* QR Code */
+.qr-container {
+    text-align: center;
+    margin: 32px 0;
+    padding: 24px;
+    background: white;
+    border-radius: 20px;
+    display: inline-block;
+    width: 100%;
+}
+.qr-container img {
+    max-width: 280px;
+    width: 100%;
+    height: auto;
+}
+.qr-details {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 16px;
+    background: var(--card);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+.qr-details .badge-number {
+    font-family: 'Courier New', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 8px;
+}
+
+/* Loading */
+.loading {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 17, 23, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+.spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 16px;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    #app { padding: 16px; }
+    h1 { font-size: 2rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .btn-primary, .btn-secondary { padding: 14px 20px; font-size: 0.95rem; }
+}

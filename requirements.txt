@@ -1,0 +1,5 @@
+flask
+zeep
+requests
+qrcode[pil]
+python-dotenv

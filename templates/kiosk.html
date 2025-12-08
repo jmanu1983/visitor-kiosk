@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borne Visiteurs — {{ site_name }}</title>
+    <link rel="stylesheet" href="/static/kiosk.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Step 0: Welcome -->
+        <section id="step-welcome" class="step active">
+            <div class="welcome-logo">
+                <div class="shield-icon">🔐</div>
+                <h1>Bienvenue</h1>
+                <p class="site-name">{{ site_name }}</p>
+            </div>
+            <button class="btn-primary btn-large" onclick="goToStep('step-form')">
+                Enregistrer ma visite
+            </button>
+            <button class="btn-secondary" onclick="goToStep('step-checkout')">
+                Départ — Fin de visite
+            </button>
+        </section>
+
+        <!-- Step 1: Visitor form -->
+        <section id="step-form" class="step">
+            <h2>Vos informations</h2>
+            <form id="visitor-form" onsubmit="return false;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Prénom *</label>
+                        <input type="text" id="first_name" required autocomplete="off"
+                               placeholder="Votre prénom">
+                    </div>
+                    <div class="form-group">
+                        <label>Nom *</label>
+                        <input type="text" id="last_name" required autocomplete="off"
+                               placeholder="Votre nom">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" id="email" required autocomplete="off"
+                           placeholder="votre.email@entreprise.com">
+                </div>
+                <div class="form-group">
+                    <label>Entreprise</label>
+                    <input type="text" id="company" autocomplete="off"
+                           placeholder="Nom de votre entreprise">
+                </div>
+                <div class="form-group">
+                    <label>Motif de la visite</label>
+                    <input type="text" id="visit_reason" autocomplete="off"
+                           placeholder="Réunion, entretien, livraison…">
+                </div>
+                <div class="form-group">
+                    <label>Durée de la visite</label>
+                    <select id="visit_hours">
+                        <option value="2">2 heures</option>
+                        <option value="4">4 heures (demi-journée)</option>
+                        <option value="8" selected>8 heures (journée)</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-secondary" onclick="goToStep('step-welcome')">Retour</button>
+                    <button class="btn-primary" onclick="goToStep('step-contact')">Suivant</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Step 2: Contact person search -->
+        <section id="step-contact" class="step">
+            <h2>Personne de contact</h2>
+            <p class="hint">Recherchez la personne que vous venez voir</p>
+            <div class="form-group">
+                <label>Nom de la personne de contact *</label>
+                <input type="text" id="contact-search" autocomplete="off"
+                       placeholder="Tapez un nom…" oninput="searchContacts()">
+            </div>
+            <div id="contact-results" class="contact-list"></div>
+            <input type="hidden" id="contact_person_id">
+            <div id="selected-contact" class="selected-contact" style="display:none"></div>
+            <div class="form-actions">
+                <button class="btn-secondary" onclick="goToStep('step-form')">Retour</button>
+                <button class="btn-primary" id="btn-checkin" onclick="doCheckin()" disabled>
+                    Confirmer l'enregistrement
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 3: QR Code display -->
+        <section id="step-qr" class="step">
+            <h2>Votre QR Code</h2>
+            <p class="hint" id="qr-message">Présentez ce QR code au lecteur Nedap Invite</p>
+            <div id="qr-container" class="qr-container">
+                <img id="qr-image" src="" alt="QR Code">
+            </div>
+            <div id="qr-details" class="qr-details"></div>
+            <button class="btn-primary btn-large" onclick="resetKiosk()">
+                Terminé
+            </button>
+        </section>
+
+        <!-- Checkout -->
+        <section id="step-checkout" class="step">
+            <h2>Fin de visite</h2>
+            <p class="hint">Saisissez votre numéro de badge pour désactiver votre QR code</p>
+            <div class="form-group">
+                <label>Numéro de badge</label>
+                <input type="text" id="checkout-badge" autocomplete="off"
+                       placeholder="V0123456789">
+            </div>
+            <div class="form-actions">
+                <button class="btn-secondary" onclick="goToStep('step-welcome')">Retour</button>
+                <button class="btn-primary" onclick="doCheckout()">Confirmer le départ</button>
+            </div>
+            <div id="checkout-message"></div>
+        </section>
+
+        <!-- Loading overlay -->
+        <div id="loading" class="loading" style="display:none">
+            <div class="spinner"></div>
+            <p>Enregistrement en cours…</p>
+        </div>
+    </div>
+
+    <script src="/static/kiosk.js"></script>
+</body>
+</html>
